@@ -1,0 +1,20 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme' layer(theme);
+/* Tailwind "preflight" (its CSS reset) is left out on purpose: the Trip Quickly design
+   was built on normal browser defaults and the reset would change every page. */
+@import 'tailwindcss/utilities' layer(utilities);
+
+/* Order matters: shared styles first, then page styles.
+   Page files only apply when <body> has that page's class (see hooks/usePage.js). */
+@import './pages/slider.css';
+@import './pages/common.css';
+@import './pages/inner.css';
+@import './pages/hotel.css';
+@import './pages/enquiry.css';
+@import './pages/hotel-list.css';
+@import './pages/hotel-detail.css';
+@import './pages/about.css';
+@import './pages/contact.css';
+@import './pages/gallery.css';
+@import './pages/account.css';
+@import './pages/app.css';

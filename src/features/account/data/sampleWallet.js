@@ -1,0 +1,51 @@
+// SAMPLE DATA - replace with GET /wallet
+export const SAMPLE_COIN_HISTORY = [
+  {
+    id: 'TQC1006',
+    type: 'credit',
+    coins: 200,
+    date: '2026-12-08T18:12:00',
+    title: 'Referral bonus',
+    detail: 'Your friend joined with your referral code',
+  },
+  {
+    id: 'TQC1005',
+    type: 'debit',
+    coins: 5000,
+    date: '2026-11-30T11:20:00',
+    title: 'Used on booking',
+    detail: 'Andaman Island Escape - 3rd Payment, Booking ID TQP26090214',
+  },
+  {
+    id: 'TQC1004',
+    type: 'credit',
+    coins: 6800,
+    date: '2026-11-02T16:45:00',
+    title: 'Booking cancelled - amount credited',
+    detail: 'Hotel Sea Breeze, Puri - Booking ID TQH26103117',
+  },
+  {
+    id: 'TQC1003',
+    type: 'credit',
+    coins: 200,
+    date: '2026-09-18T09:30:00',
+    title: 'Referral bonus',
+    detail: 'Your friend joined with your referral code',
+  },
+  {
+    id: 'TQC1002',
+    type: 'debit',
+    coins: 200,
+    date: '2026-08-10T12:05:00',
+    title: 'Used on booking',
+    detail: 'Goa Beach Holiday - Booking ID TQP26081012',
+  },
+  {
+    id: 'TQC1001',
+    type: 'credit',
+    coins: 200,
+    date: '2026-08-05T20:40:00',
+    title: 'Welcome bonus',
+    detail: 'Joined Trip Quickly with a referral code',
+  },
+];

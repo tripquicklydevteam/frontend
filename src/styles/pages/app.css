@@ -1,0 +1,89 @@
+/* React-only additions (loading / error / not-found states, pagination) */
+#root {
+  min-height: 100vh;
+}
+
+.page-loading,
+.page-message {
+  box-sizing: border-box;
+  min-height: 60vh;
+  padding: 80px 20px;
+  color: #595959;
+  font-size: 18px;
+  line-height: 1.6;
+  text-align: center;
+}
+.page-message h1 {
+  margin: 0 0 12px 0;
+  color: #04356d;
+  font-size: 32px;
+  font-weight: 700;
+}
+.page-message .tq-btn {
+  margin-top: 22px;
+}
+
+.tq-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 30px;
+  background: linear-gradient(to right, #0071ba, #04356d);
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.tq-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.result-state {
+  padding: 50px 20px;
+  color: #595959;
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: center;
+}
+.result-state .tq-btn {
+  margin-top: 16px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 30px;
+  color: #595959;
+  font-size: 16px;
+}
+
+.result-note {
+  margin-bottom: 20px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background-color: #fff6e0;
+  color: #6b4e00;
+  font-size: 16px;
+}
+
+/* Tour names from the API can be long: keep them clear of the Days / Nights badge */
+.tour-card .tour-title .tour-title-name h3 {
+  padding-right: 140px;
+}
+
+/* '.home-page button' in common.css made this text dark on the home page */
+dialog .login-submit {
+  color: #ffffff;
+}
+
+/* "Sale price for ... trip, offer ends ..." under a package price */
+.tour-card .tour-price small.sale-note,
+.price-box .price-info small.sale-note {
+  display: block;
+  margin-top: 8px;
+  color: #b3261e;
+  font-size: 13px;
+  line-height: 1.4;
+}

@@ -1,0 +1,122 @@
+/* Used on the page and in the print window, so every rule stays inside .invoice-doc */
+.invoice-doc {
+  color: #333;
+  font-family: Lato, Arial, sans-serif;
+  font-size: 14px;
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Lato, Arial, sans-serif;
+  }
+  .inv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 3px solid #0071ba;
+  }
+  .inv-head img {
+    width: 70px;
+    height: 70px;
+  }
+  .inv-head h1 {
+    color: #04356d;
+    font-size: 26px;
+    text-align: right;
+  }
+  .inv-head p {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: right;
+  }
+  .inv-head p.inv-co {
+    margin-top: 6px;
+    color: #555;
+    text-align: left;
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 30px;
+    margin: 20px 0;
+  }
+  .inv-grid div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dotted #ddd;
+  }
+  .inv-grid span {
+    color: #777;
+  }
+  .inv-grid b {
+    font-weight: 700;
+    text-align: right;
+  }
+  table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+  }
+  th {
+    padding: 10px;
+    background: #eef6fb;
+    color: #04356d;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+  }
+  td b {
+    font-weight: 700;
+  }
+  td small {
+    color: #888;
+  }
+  th:last-child,
+  td:last-child {
+    text-align: right;
+  }
+  .inv-total td {
+    border-top: 2px solid #0071ba;
+    border-bottom: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .inv-due td {
+    color: #b45f06;
+    font-weight: 700;
+  }
+  .inv-stamp {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 6px 14px;
+    border: 2px solid #1a7f37;
+    border-radius: 6px;
+    color: #1a7f37;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transform: rotate(-3deg);
+  }
+  .inv-stamp.part {
+    border-color: #b45f06;
+    color: #b45f06;
+  }
+  .inv-foot {
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}

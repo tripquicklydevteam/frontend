@@ -1,0 +1,13 @@
+/* Smooth open / close */
+.faq-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+.faq-collapse.open {
+  grid-template-rows: 1fr;
+}
+.faq-collapse > .faq-answer {
+  min-height: 0;
+  overflow: hidden;
+}
