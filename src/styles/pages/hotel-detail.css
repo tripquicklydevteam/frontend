@@ -76,7 +76,7 @@ body.no-scroll {
     display: flex;
     align-items: center;
     height: 32px;
-    padding-left: 12px;
+    padding: 0 12px;
     border: 1px solid var(--light-blue);
     border-radius: 8px;
     overflow: hidden;

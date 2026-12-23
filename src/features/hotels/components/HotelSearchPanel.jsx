@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { createSearchParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { CityField, DateField, GuestField, RoomField } from '@/components/forms/search';
-import { HOTEL_CITIES } from '@/constants/places';
 import { ROUTES } from '@/constants/routes';
 import { addDaysISO, daysFromToday } from '@/utils/date';
+import { useHotelPlaces } from '../api/hotelQueries';
+import { toSearchQuery } from '../utils/hotelSearch';
 
-// Search panel of the Hotels and Homestays pages
-export default function HotelSearchPanel({ title, placeholder }) {
+const ANYWHERE = { name: 'Anywhere', sub: 'All places' };
+const FIRST_CITY = 'Srinagar'; // chosen at first, when the API has it
+
+// Search panel of the Hotels and Homestays pages. kind: 'hotel' | 'homestay'
+export default function HotelSearchPanel({ title, placeholder, kind }) {
   const navigate = useNavigate();
-  const [city, setCity] = useState(HOTEL_CITIES[0]);
+  const { data: places = [] } = useHotelPlaces(kind);
+  const [chosenCity, setCity] = useState(null);
+  const city = chosenCity ?? places.find(({ name }) => name === FIRST_CITY) ?? ANYWHERE;
   const [checkin, setCheckin] = useState(daysFromToday(7));
   const [checkout, setCheckout] = useState(daysFromToday(9));
   const [rooms, setRooms] = useState(1);
@@ -18,8 +24,9 @@ export default function HotelSearchPanel({ title, placeholder }) {
 
   const onSubmit = (event) => {
     event.preventDefault();
-    const search = createSearchParams({
-      city: city.name,
+    const search = toSearchQuery({
+      kind,
+      city: city.name === ANYWHERE.name ? '' : city.name,
       checkin,
       checkout,
       rooms,
@@ -38,7 +45,7 @@ export default function HotelSearchPanel({ title, placeholder }) {
             question="Which city or area?"
             placeholder={placeholder}
             listTitle="Popular Destinations"
-            places={HOTEL_CITIES}
+            places={[ANYWHERE, ...places]}
             value={city}
             onChange={setCity}
           />

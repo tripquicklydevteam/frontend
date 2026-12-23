@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom';
 import { useShare } from '@/hooks/useShare';
 import { formatCurrency } from '@/utils/formatCurrency';
-import { getPrice, getSaleNote } from '../utils/packageInfo';
+import { canBookOnline, getPrice, getSaleNote } from '../utils/packageInfo';
+import BookNowLink from './BookNowLink';
 
-export default function PriceBox({ item, bookTo, ref }) {
+export default function PriceBox({ item, ref }) {
   const [message, share] = useShare();
   const { price, regularPrice, discount, currency } = getPrice(item.pricing);
   const saleNote = getSaleNote(item.pricing);
@@ -22,9 +22,7 @@ export default function PriceBox({ item, bookTo, ref }) {
         {saleNote && <small className="sale-note">{saleNote}</small>}
       </div>
       <div className="price-btn">
-        <Link to={bookTo} className="book-btn">
-          Book Now
-        </Link>
+        <BookNowLink item={item} />
         <button
           type="button"
           className="share-btn"
@@ -38,6 +36,11 @@ export default function PriceBox({ item, bookTo, ref }) {
         >
           Share
         </button>
+        {!canBookOnline(item) && (
+          <p className="book-closed">
+            Online booking is closed for these dates. Book Now opens our enquiry form.
+          </p>
+        )}
         <p className="share-msg" role="status">
           {message}
         </p>

@@ -16,19 +16,27 @@ export const RATINGS = [
   ['3.5', '3.5 & above (Good)'],
 ];
 
-export const AMENITIES = {
-  pool: { label: 'Swimming Pool', icon: 'pool' },
-  wifi: { label: 'Wi-Fi', icon: 'wifi' },
-  restaurant: { label: 'Restaurant', icon: 'food' },
-  'room-service': { label: 'Room Service', icon: 'bell' },
-  parking: { label: 'Parking', icon: 'parking' },
-};
+const MAX_AMENITIES = 8;
+
+// The amenities that most of these hotels have: [key, label]
+export function getAmenityOptions(hotels) {
+  const found = new Map();
+  hotels.forEach(({ amenities }) =>
+    amenities.forEach(({ key, label }) => {
+      found.set(key, { label, count: (found.get(key)?.count ?? 0) + 1 });
+    }),
+  );
+  return [...found]
+    .sort(([, a], [, b]) => b.count - a.count)
+    .slice(0, MAX_AMENITIES)
+    .map(([key, { label }]) => [key, label]);
+}
 
 export const SORTS = {
   popular: ['Popularity', () => 0],
   'price-asc': ['Price: Low to High', (a, b) => a.price - b.price],
   'price-desc': ['Price: High to Low', (a, b) => b.price - a.price],
-  rating: ['Google Rating', (a, b) => b.rating - a.rating],
+  rating: ['Guest Rating', (a, b) => (b.rating ?? 0) - (a.rating ?? 0)],
 };
 
 export function filterHotels(hotels, { price: [low, high], stars, rating, amenities }) {
@@ -37,8 +45,8 @@ export function filterHotels(hotels, { price: [low, high], stars, rating, amenit
       // the ends of the slider mean "no limit"
       (low === PRICE.min || hotel.price >= low) &&
       (high === PRICE.max || hotel.price <= high) &&
-      hotel.rating >= Number(rating) &&
+      (hotel.rating ?? 0) >= Number(rating) &&
       matchesStars(stars, hotel.stars) &&
-      amenities.every((amenity) => hotel.amenities.includes(amenity)),
+      amenities.every((key) => hotel.amenities.some((amenity) => amenity.key === key)),
   );
 }

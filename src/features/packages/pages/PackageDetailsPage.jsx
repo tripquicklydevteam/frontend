@@ -12,6 +12,7 @@ import { daysFromToday, formatDate } from '@/utils/date';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { mediaUrl } from '@/utils/mediaUrl';
 import { usePackageDetails } from '../api/packageQueries';
+import BookNowLink from '../components/BookNowLink';
 import DayNight from '../components/DayNight';
 import HighlightTab from '../components/HighlightTab';
 import IncludeTab from '../components/IncludeTab';
@@ -58,8 +59,6 @@ function PackageDetails({ item }) {
   const dates = (item.package_data?.travel_dates ?? [])
     .filter(({ date }) => date >= daysFromToday(0))
     .slice(0, 5);
-  // TODO (API): open the booking / payment page when the bookings API is ready
-  const bookTo = `${ROUTES.enquiry}?type=tour&place=${encodeURIComponent(item.title.trim())}`;
 
   return (
     <>
@@ -134,7 +133,7 @@ function PackageDetails({ item }) {
           />
         </div>
         <aside className="detail-side">
-          <PriceBox item={item} bookTo={bookTo} ref={priceRef} />
+          <PriceBox item={item} ref={priceRef} />
           <CallbackBox about={item.title} />
         </aside>
       </section>
@@ -146,9 +145,7 @@ function PackageDetails({ item }) {
         label="Cost per Adult"
         price={formatCurrency(getPrice(item.pricing).price, item.pricing?.currency)}
       >
-        <Link to={bookTo} className="book-btn">
-          Book Now
-        </Link>
+        <BookNowLink item={item} />
       </MobileBookBar>
     </>
   );

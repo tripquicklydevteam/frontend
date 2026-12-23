@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import Icon from '@/components/ui/Icon/Icon';
-import { EMPTY_OTP } from '@/components/ui/OtpInput/emptyOtp';
+import { emptyOtp } from '@/components/ui/OtpInput/emptyOtp';
 import OtpInput from '@/components/ui/OtpInput/OtpInput';
 import { useCountdown } from '@/hooks/useCountdown';
 import { toast } from '@/store/toastStore';
@@ -20,7 +20,7 @@ export default function OtpDialog({
   onVerify,
   onClose,
 }) {
-  const [otp, setOtp] = useState(EMPTY_OTP);
+  const [otp, setOtp] = useState(() => emptyOtp());
   const [error, setError] = useState(null);
   const [checking, setChecking] = useState(false);
   const [left, startTimer] = useCountdown();
@@ -47,7 +47,7 @@ export default function OtpDialog({
   const resend = async () => {
     try {
       await onResend();
-      setOtp(EMPTY_OTP);
+      setOtp(emptyOtp());
       setError(null);
       startTimer(RESEND_SECONDS);
       toast('A new OTP has been sent.');

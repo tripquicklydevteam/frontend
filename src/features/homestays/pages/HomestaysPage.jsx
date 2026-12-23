@@ -16,13 +16,11 @@ export default function HomestaysPage() {
         <HotelSearchPanel
           title="Book Homestays & Villas"
           placeholder="City, area or homestay"
+          kind="homestay"
         />
       </Hero>
       <main>
-        <HandpickedHotels
-          title="Handpicked Homestays & Villas in Kashmir"
-          kind="homestay"
-        />
+        <HandpickedHotels title="Handpicked Homestays & Villas" kind="homestay" />
       </main>
     </>
   );

@@ -4,6 +4,10 @@ import { htmlToParagraphs } from '@/utils/htmlToText';
 // "4 Star" -> 4, null -> 0
 export const getStars = (item) => Number.parseInt(item.hotel_category_rating, 10) || 0;
 
+// Is there a travel date that can be booked online now?
+export const canBookOnline = ({ pricing }) =>
+  Boolean(pricing?.purchasable && pricing.travelDate?.dates?.length);
+
 // Price to show: the sale price while a sale is running.
 // discount: in % of the regular price (0 = no discount)
 export function getPrice(pricing) {

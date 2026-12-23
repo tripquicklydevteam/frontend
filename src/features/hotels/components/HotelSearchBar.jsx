@@ -6,38 +6,44 @@ import {
   BannerPickField,
   SearchBanner,
 } from '@/components/forms/banner';
-import { BANNER_HOTEL_CITIES } from '@/constants/places';
 import { addDaysISO, daysFromToday, parseDate } from '@/utils/date';
-import { MAX_GUESTS, MAX_ROOMS } from '../utils/hotelSearch';
+import { useHotelPlaces } from '../api/hotelQueries';
+import { KINDS } from '../utils/hotelKinds';
+import { MAX_GUESTS, MAX_ROOMS, toSearchQuery } from '../utils/hotelSearch';
 
-// Banner + search of the hotel list. search: { city, checkin, checkout, rooms, guests }
+// Banner + search of the hotel list. search: see readHotelSearch
 export default function HotelSearchBar({ search, onSearch }) {
   const [form, setForm] = useState(search);
   const [openDate, setOpenDate] = useState(null); // 'checkin' | 'checkout'
-  const { city, checkin, checkout, rooms, guests } = form;
+  const { kind, city, checkin, checkout, rooms, adults, children } = form;
+  const { data: places = [] } = useHotelPlaces(kind);
+  const { title } = KINDS[kind];
   const set = (changes) => setForm((old) => ({ ...old, ...changes }));
   const short = (date) => format(parseDate(date), 'd MMM');
 
   return (
     <SearchBanner
       title={
-        <>
-          Hotels in <span className="banner-city">{search.city}</span>
-        </>
+        search.city ? (
+          <>
+            {title} in <span className="banner-city">{search.city}</span>
+          </>
+        ) : (
+          `All ${title}`
+        )
       }
       subtitle="Handpicked stays at the best price"
       summary={`${city.trim() || 'Anywhere'} · ${short(checkin)} – ${short(checkout)}`}
       formClassName="hotel-search"
-      onSubmit={() => onSearch({ ...form, city: city.trim() })}
+      onSubmit={() => onSearch(toSearchQuery({ ...form, city: city.trim() }))}
     >
       <BannerCityField
         className="wide"
         label="City or Location"
-        placeholder="City, area or hotel"
-        places={BANNER_HOTEL_CITIES}
+        placeholder="Anywhere"
+        places={places}
         listTitles={['Popular places', 'Matching places']}
         emptyText="No place found - press Search to look for it"
-        required
         value={city}
         onChange={(value) => set({ city: value })}
         onPick={() => setOpenDate('checkin')}
@@ -81,8 +87,12 @@ export default function HotelSearchBar({ search, onSearch }) {
         label="Guest"
         one="Guest"
         max={MAX_GUESTS}
-        value={guests}
-        onChange={(value) => set({ guests: value })}
+        value={adults + children}
+        // the number only: children of the first search stay when they fit
+        onChange={(value) => {
+          const kids = Math.min(children, value - 1);
+          set({ adults: value - kids, children: kids });
+        }}
       />
     </SearchBanner>
   );

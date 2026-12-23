@@ -59,16 +59,20 @@ CSS is in `src/styles/pages` and keeps the HTML class names. Each page file only
 `<body>` has that page's class, which `usePage()` sets. Inside those files write
 `&.hotel-page .box` (with `&`) when a rule needs the body class itself.
 
-| Page                             | Address                                                     | Feature folder |
-| -------------------------------- | ----------------------------------------------------------- | -------------- |
-| Home                             | `/`                                                         | `home`         |
-| Package list / details           | `/packages`, `/packages/:slug`                              | `packages`     |
-| Hotels / search / details        | `/hotels`, `/hotels/search`, `/hotels/:slug`                | `hotels`       |
-| Homestays & Villas               | `/homestays`                                                | `homestays`    |
-| Enquiry, About, Gallery, Contact | `/enquiry`, `/about-us`, `/gallery`, `/contact`             | same names     |
-| My Account (login needed)        | `/my-account/profile`, `trips`, `tq-coin`, `refer-a-friend` | `account`      |
+| Page                             | Address                                                            | Feature folder |
+| -------------------------------- | ------------------------------------------------------------------ | -------------- |
+| Home                             | `/`                                                                | `home`         |
+| Package list / details           | `/packages`, `/packages/:slug`                                     | `packages`     |
+| Hotels / search / details        | `/hotels`, `/hotels/search`, `/hotels/:slug`, `/hotels/:slug/book` | `hotels`       |
+| Homestays & Villas               | `/homestays`                                                       | `homestays`    |
+| Enquiry, About, Gallery, Contact | `/enquiry`, `/about-us`, `/gallery`, `/contact`                    | same names     |
+| Book a package (login needed)    | `/packages/:slug/book`, `/booking-received`                        | `bookings`     |
+| My Account (login needed)        | `/my-account/profile`, `trips`, `tq-coin`, `refer-a-friend`        | `account`      |
 
-Only the holiday packages use the real API. Everything else runs on sample data: search the
+The holiday packages, the login (SMS code, `features/auth`) and My Account (`features/account`,
+payments with Razorpay) and the booking of a holiday package (`features/bookings`) use the real API. Requests that
+need the signed-in customer use `apiClient` with `{ withAuth: true }`, which also renews the
+token. Everything else runs on sample data: search the
 code for `TODO (API)`. Each one is in a `features/*/api` file, so the pages don't change when
 the real API is connected.
 

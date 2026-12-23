@@ -1,30 +1,38 @@
-import Icon from '@/components/ui/Icon/Icon';
 import { useShare } from '@/hooks/useShare';
 import { formatCurrency } from '@/utils/formatCurrency';
 
-export default function HotelPriceBox({ hotel, room, onBook, ref }) {
+// offer: the cheapest one that can be booked, undefined when the hotel is full
+export default function HotelPriceBox({ hotel, offer, onBook, ref }) {
   const [message, share] = useShare();
   return (
     <div className="side-box price-box" ref={ref}>
       <h3 className="side-head">Lowest Price per Night</h3>
       <div className="price-info">
-        <p>
-          <del>{formatCurrency(room.regularPrice)}</del>
-          <span>{room.discount}% OFF</span>
-        </p>
-        <strong>{formatCurrency(room.price)}</strong>
-        <small className="price-note">
-          + {formatCurrency(room.taxes)} taxes &amp; fees &middot; {room.name}
-        </small>
-        <p className="side-review">
-          <Icon name="google" className="g-logo" />
-          <b>{hotel.rating.toFixed(1)}</b>
-          <span className="g-word">{hotel.ratingWord}</span>
-        </p>
+        {offer ? (
+          <>
+            {hotel.discount > 0 && (
+              <p>
+                <span>{hotel.discount}% OFF</span>
+              </p>
+            )}
+            <strong>{formatCurrency(offer.price)}</strong>
+            <small className="price-note">
+              + {formatCurrency(offer.taxes)} taxes &amp; fees &middot; {offer.name}
+            </small>
+          </>
+        ) : (
+          <small className="price-note">No room for these dates and guests.</small>
+        )}
+        {hotel.reviews > 0 && (
+          <p className="side-review">
+            <b>{hotel.rating.toFixed(1)}</b>
+            <span className="g-word">{hotel.ratingWord}</span>
+          </p>
+        )}
       </div>
       <div className="price-btn">
         <a href="#tab-rooms" className="book-btn" onClick={onBook}>
-          Book Now
+          {offer ? 'Book Now' : 'Change Dates'}
         </a>
         <button
           type="button"

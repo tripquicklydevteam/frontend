@@ -17,15 +17,6 @@ export const DESTINATIONS = [
   { name: 'Thailand', sub: 'International' },
 ];
 
-export const HOTEL_CITIES = [
-  { name: 'Srinagar', sub: 'Jammu & Kashmir, India' },
-  { name: 'Pahalgam', sub: 'Jammu & Kashmir, India' },
-  { name: 'Gulmarg', sub: 'Jammu & Kashmir, India' },
-  { name: 'Sonamarg', sub: 'Jammu & Kashmir, India' },
-  { name: 'Darjeeling', sub: 'West Bengal, India' },
-  { name: 'Gangtok', sub: 'Sikkim, India' },
-];
-
 // Lists used by the search bar on the result pages
 export const BANNER_FROM_CITIES = [
   { name: 'Kolkata', sub: 'West Bengal' },
@@ -51,17 +42,4 @@ export const BANNER_TO_CITIES = [
   { name: 'Puri', sub: 'Odisha' },
   { name: 'Thailand', sub: 'International' },
   { name: 'Dubai', sub: 'International' },
-];
-
-export const BANNER_HOTEL_CITIES = [
-  { name: 'Goa', sub: 'India' },
-  { name: 'Srinagar', sub: 'Jammu & Kashmir' },
-  { name: 'Pahalgam', sub: 'Jammu & Kashmir' },
-  { name: 'Gulmarg', sub: 'Jammu & Kashmir' },
-  { name: 'Darjeeling', sub: 'West Bengal' },
-  { name: 'Gangtok', sub: 'Sikkim' },
-  { name: 'Manali', sub: 'Himachal Pradesh' },
-  { name: 'Puri', sub: 'Odisha' },
-  { name: 'Andaman', sub: 'Andaman & Nicobar' },
-  { name: 'Kerala', sub: 'India' },
 ];

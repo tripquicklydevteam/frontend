@@ -18,11 +18,12 @@ export default function HotelsPage() {
         <HotelSearchPanel
           title="Book Hotels & Resorts"
           placeholder="City, area or hotel"
+          kind="hotel"
         />
       </Hero>
       <main>
         <FeaturedHotel />
-        <HandpickedHotels title="Handpicked Hotels in Kashmir" kind="hotel" />
+        <HandpickedHotels title="Handpicked Hotels" kind="hotel" />
       </main>
     </>
   );

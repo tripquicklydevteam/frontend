@@ -3,17 +3,31 @@ import { persist } from 'zustand/middleware';
 
 export const AUTH_STORAGE_KEY = 'tq-auth';
 
+const LOGGED_OUT = {
+  user: null,
+  accessToken: null,
+  refreshToken: null,
+  isAuthenticated: false,
+};
+
 // user: { phone, firstName }. Kept in localStorage, so the login stays after a reload.
-// TODO (API): when the backend uses a login cookie, call authApi.me() on start instead.
 export const useAuthStore = create(
   persist(
     (set) => ({
-      user: null,
-      isAuthenticated: false,
-      setUser: (user) => set({ user, isAuthenticated: Boolean(user) }),
+      ...LOGGED_OUT,
+      setSession: ({ user, accessToken, refreshToken }) =>
+        set({ user, accessToken, refreshToken, isAuthenticated: true }),
+      // not after a logout that happened in the meantime
+      setTokens: ({ accessToken, refreshToken }) =>
+        set((state) => (state.isAuthenticated ? { accessToken, refreshToken } : {})),
       updateUser: (changes) => set((state) => ({ user: { ...state.user, ...changes } })),
-      clearAuth: () => set({ user: null, isAuthenticated: false }),
+      clearAuth: () => set(LOGGED_OUT),
     }),
-    { name: AUTH_STORAGE_KEY },
+    {
+      name: AUTH_STORAGE_KEY,
+      version: 1,
+      // version 0 was the demo login without tokens: those users log in again
+      migrate: () => LOGGED_OUT,
+    },
   ),
 );

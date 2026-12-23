@@ -2,6 +2,7 @@ import { usePage } from '@/hooks/usePage';
 import { useReferral } from '../api/accountQueries';
 import AccountHead from '../components/AccountHead';
 import CopyButton from '../components/CopyButton';
+import LoadState from '../components/LoadState';
 import ShareList from '../components/ShareList';
 
 const STEPS = [
@@ -10,12 +11,12 @@ const STEPS = [
     'Send it to friends and family on WhatsApp, Facebook, Telegram or email.',
   ],
   [
-    'Your friend joins',
-    'They log in with their mobile number and use your referral code.',
+    'Your friend books',
+    'They log in with your referral code and make their first booking.',
   ],
   [
     'You both get TQ Coins',
-    'Coins are added to both wallets. Use them on your next Holiday Package or Hotel booking.',
+    'Coins are added to both wallets after that booking. Use them on your next Holiday Package or Hotel booking.',
   ],
 ];
 
@@ -25,25 +26,45 @@ export default function ReferPage() {
     title: 'Refer a Friend | Trip Quickly',
     description: 'Share your Trip Quickly referral code and earn TQ Coins.',
   });
-  const { data } = useReferral();
-  const code = data?.code ?? '';
-  const reward = data?.reward;
+  const query = useReferral();
+
+  return (
+    <>
+      <AccountHead title="Refer a Friend">
+        Invite friends to Trip Quickly. When they book their first trip with your code,
+        you both get TQ Coins.
+      </AccountHead>
+
+      <LoadState query={query}>
+        {(referral) =>
+          referral.active && referral.code ? (
+            <ReferDetails referral={referral} />
+          ) : (
+            <div className="trips-empty">
+              <h3>No referral offer right now</h3>
+              <p>Please check again later.</p>
+            </div>
+          )
+        }
+      </LoadState>
+    </>
+  );
+}
+
+function ReferDetails({ referral }) {
+  const { code, youGet, friendGets, terms } = referral;
   // RootLayout opens the login popup with the code filled in
   const link = `${window.location.origin}/?ref=${code}`;
 
   return (
     <>
-      <AccountHead title="Refer a Friend">
-        Invite friends to Trip Quickly. When they join with your code, you both get TQ
-        Coins.
-      </AccountHead>
-
       <section className="refer-hero">
         <div>
           <h2>Share your code, earn TQ Coins</h2>
           <p>
-            Your friend gets <strong>{reward} TQ Coins</strong> when they sign up with
-            your code, and you get <strong>{reward} TQ Coins</strong> too. 1 TQ Coin = ₹1.
+            You get <strong>{youGet}</strong> and your friend gets{' '}
+            <strong>{friendGets}</strong> in TQ Coins after your friend&apos;s first
+            booking with your code. 1 TQ Coin = ₹1.
           </p>
         </div>
         <img src="/images/refer-icon.png" alt="" />
@@ -59,7 +80,11 @@ export default function ReferPage() {
           <div className="refer-code" role="group" aria-label="Referral code">
             <span className="sr-only">{[...code].join(' ')}</span>
             {[...code].map((char, i) => (
-              <span key={i} aria-hidden="true">
+              <span
+                key={i}
+                aria-hidden="true"
+                className={char === '-' ? 'dash' : undefined}
+              >
                 {char}
               </span>
             ))}
@@ -87,7 +112,7 @@ export default function ReferPage() {
         </div>
 
         <h3 className="share-title">Share via</h3>
-        <ShareList code={code} link={link} />
+        <ShareList code={code} link={link} friendGets={friendGets} />
       </section>
 
       <section className="acc-card" aria-labelledby="how-title">
@@ -102,8 +127,7 @@ export default function ReferPage() {
           ))}
         </ol>
         <p className="refer-terms">
-          Referral coins are given once per new user. Trip Quickly may change or end the
-          referral offer at any time.
+          {terms} Trip Quickly may change or end the referral offer at any time.
         </p>
       </section>
     </>

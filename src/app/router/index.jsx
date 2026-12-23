@@ -22,6 +22,9 @@ const PackageDetailsPage = lazy(
 const AboutPage = lazy(() => import('@/features/about/pages/AboutPage'));
 const GalleryPage = lazy(() => import('@/features/gallery/pages/GalleryPage'));
 const ContactPage = lazy(() => import('@/features/contact/pages/ContactPage'));
+const BookingPage = lazy(() => import('@/features/bookings/pages/BookingPage'));
+const StayBookingPage = lazy(() => import('@/features/bookings/pages/StayBookingPage'));
+const BookedPage = lazy(() => import('@/features/bookings/pages/BookedPage'));
 const AccountLayout = lazy(() => import('@/features/account/components/AccountLayout'));
 const ProfilePage = lazy(() => import('@/features/account/pages/ProfilePage'));
 const TripsPage = lazy(() => import('@/features/account/pages/TripsPage'));
@@ -59,6 +62,9 @@ const router = createBrowserRouter([
               { path: '/my-account', element: <Navigate to={ROUTES.profile} replace /> },
               // asks for the login first, see ProtectedRoute
               { path: '/login', element: <Navigate to={ROUTES.profile} replace /> },
+              { path: ROUTES.book(':slug'), element: <BookingPage /> },
+              { path: ROUTES.hotelBook(':slug'), element: <StayBookingPage /> },
+              { path: ROUTES.booked, element: <BookedPage /> },
               {
                 element: <AccountLayout />,
                 children: [

@@ -10,9 +10,10 @@ export function useLogout() {
   return useCallback(async () => {
     try {
       await authApi.logout();
-    } finally {
-      clearAuth();
-      queryClient.removeQueries({ queryKey: ['account'] });
+    } catch {
+      // no connection, or already logged out on the server: log out here anyway
     }
+    clearAuth();
+    queryClient.removeQueries({ queryKey: ['account'] });
   }, [clearAuth, queryClient]);
 }

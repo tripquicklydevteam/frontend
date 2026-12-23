@@ -1,46 +1,27 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ConfirmDialog from '@/components/ui/Dialog/ConfirmDialog';
-import OtpDialog from '@/components/ui/Dialog/OtpDialog';
 import Icon from '@/components/ui/Icon/Icon';
+import { ROUTES } from '@/constants/routes';
 import { authApi, useLogout } from '@/features/auth';
-import { useAuthStore } from '@/store/authStore';
 import { toast } from '@/store/toastStore';
-import { formatNumber } from '@/utils/number';
-import { formatPhone } from '@/utils/phone';
-import { accountApi } from '../api/accountApi';
-import { useWallet } from '../api/accountQueries';
 
-// Log out from all devices, and delete account: confirm -> OTP -> deleted
+// Log out from all devices, and delete account.
+// TODO (API): there is no delete call yet. When there is: confirm -> OtpDialog -> deleted
 export default function AccountSecurity() {
-  const phone = useAuthStore((state) => state.user?.phone);
-  const { data: wallet } = useWallet();
+  const navigate = useNavigate();
   const logout = useLogout();
-  const [dialog, setDialog] = useState(null); // 'logout' | 'delete' | 'otp'
+  const [dialog, setDialog] = useState(null); // 'logout' | 'delete'
   const close = () => setDialog(null);
 
   const logoutAll = async () => {
     try {
-      await authApi.logoutAllDevices();
+      await authApi.logout({ all: true });
       toast('Logged out from all devices.');
       logout();
     } catch (error) {
       toast(error.message);
     }
-  };
-
-  const askOtp = async () => {
-    try {
-      await accountApi.sendDeleteOtp();
-      setDialog('otp');
-    } catch (error) {
-      toast(error.message);
-    }
-  };
-
-  const deleteAccount = async (otp) => {
-    await accountApi.deleteAccount(phone, otp);
-    toast('Your account has been deleted.');
-    logout();
   };
 
   return (
@@ -108,29 +89,15 @@ export default function AccountSecurity() {
       {dialog === 'delete' && (
         <ConfirmDialog
           icon="alert"
-          danger
-          title="Are you sure you want to delete this account?"
-          yes="Yes, delete"
+          title="Do you want to delete your account?"
+          yes="Contact us"
           no="No, keep it"
-          onYes={askOtp}
+          onYes={() => navigate(ROUTES.contact)}
           onClose={close}
         >
-          Your profile, trip history and{' '}
-          <strong>{formatNumber(wallet?.balance ?? 0)} TQ Coins</strong> will be deleted
-          permanently. This can&apos;t be undone.
+          Accounts can&apos;t be deleted online yet. Please contact us from your
+          registered mobile number and our team will help you.
         </ConfirmDialog>
-      )}
-      {dialog === 'otp' && (
-        <OtpDialog
-          danger
-          title="Verify to delete account"
-          yes="Delete account"
-          onResend={accountApi.sendDeleteOtp}
-          onVerify={deleteAccount}
-          onClose={close}
-        >
-          Enter the 4-digit OTP sent to <strong>{formatPhone(phone)}</strong>.
-        </OtpDialog>
       )}
     </section>
   );

@@ -26,8 +26,7 @@ export default function ProfileForm({ profile }) {
 
   const submit = handleSubmit(async (data) => {
     try {
-      await save.mutateAsync(data);
-      reset(data);
+      reset(await save.mutateAsync(data));
       setMessage({ type: 'success', text: 'Your profile has been saved.' });
     } catch (error) {
       setMessage({ type: 'error', text: `Your profile was not saved. ${error.message}` });
@@ -163,6 +162,10 @@ export default function ProfileForm({ profile }) {
           />
           {errorText('dob')}
         </div>
+        <p className="field-hint extras-hint">
+          <Icon name="info" />
+          Gender and date of birth are saved on this device only.
+        </p>
 
         <div className="form-actions">
           <button

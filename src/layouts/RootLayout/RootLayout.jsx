@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
 import Toaster from '@/components/ui/Toaster/Toaster';
-import { LoginModal, REFERRAL_LENGTH } from '@/features/auth';
+import { authApi, cleanReferral, LoginModal, REFERRAL_LENGTH } from '@/features/auth';
 import { AUTH_STORAGE_KEY, useAuthStore } from '@/store/authStore';
 import { useLoginModal } from '@/store/loginModalStore';
+import { toast } from '@/store/toastStore';
 
 // Around every page: login popup, toast, scroll to top on a new page
 export default function RootLayout() {
@@ -21,12 +23,33 @@ export default function RootLayout() {
 
   // Referral link /?ref=CODE : open the popup with the code filled in
   useEffect(() => {
-    const code = (
-      new URLSearchParams(window.location.search).get('ref') ?? ''
-    ).toUpperCase();
-    const isCode = /^[A-Z0-9]+$/.test(code) && code.length === REFERRAL_LENGTH;
+    const code = cleanReferral(
+      new URLSearchParams(window.location.search).get('ref') ?? '',
+    );
+    const isCode = code.length === REFERRAL_LENGTH;
     if (isCode && !useAuthStore.getState().isAuthenticated) openLogin({ referral: code });
   }, [openLogin]);
+
+  // The login has ended on the server (see apiClient)
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const onEnded = () => {
+      const { isAuthenticated, clearAuth } = useAuthStore.getState();
+      if (!isAuthenticated) return;
+      clearAuth();
+      queryClient.removeQueries({ queryKey: ['account'] });
+      toast('Your login has ended. Please log in again.');
+    };
+    window.addEventListener('auth:unauthorized', onEnded);
+    // On opening the site: is the login still valid?
+    const { isAuthenticated, updateUser } = useAuthStore.getState();
+    if (isAuthenticated) {
+      authApi.me().then(updateUser, () => {
+        // no connection: try again next time
+      });
+    }
+    return () => window.removeEventListener('auth:unauthorized', onEnded);
+  }, [queryClient]);
 
   // Logged in or out in another tab
   useEffect(() => {

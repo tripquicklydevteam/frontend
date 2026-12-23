@@ -3,10 +3,19 @@ import { hotelApi } from './hotelApi';
 
 export const hotelKeys = {
   all: ['hotels'],
+  places: (kind) => [...hotelKeys.all, 'places', kind],
   handpicked: (kind) => [...hotelKeys.all, 'handpicked', kind],
-  search: (filters) => [...hotelKeys.all, 'search', filters],
-  detail: (slug) => [...hotelKeys.all, 'detail', slug],
+  search: (search) => [...hotelKeys.all, 'search', search],
+  detail: (slug, stay) => [...hotelKeys.all, 'detail', slug, stay],
 };
+
+export function useHotelPlaces(kind) {
+  return useQuery({
+    queryKey: hotelKeys.places(kind),
+    queryFn: () => hotelApi.getPlaces(kind),
+    staleTime: 60 * 60 * 1000,
+  });
+}
 
 export function useHandpickedHotels(kind) {
   return useQuery({
@@ -15,16 +24,22 @@ export function useHandpickedHotels(kind) {
   });
 }
 
-export function useHotelSearch(filters) {
+export function useHotelSearch(search) {
+  const places = useHotelPlaces(search.kind);
   return useQuery({
-    queryKey: hotelKeys.search(filters),
-    queryFn: () => hotelApi.search(filters),
+    queryKey: hotelKeys.search(search),
+    queryFn: () => hotelApi.search(search, places.data ?? []),
+    enabled: !places.isPending, // without the places it still searches by text
   });
 }
 
-export function useHotelDetails(slug) {
+// stay: { checkin, checkout, rooms, adults, children }
+export function useHotelDetails(slug, { checkin, checkout, rooms, adults, children }) {
+  const stay = { checkin, checkout, rooms, adults, children };
   return useQuery({
-    queryKey: hotelKeys.detail(slug),
-    queryFn: () => hotelApi.getBySlug(slug),
+    queryKey: hotelKeys.detail(slug, stay),
+    queryFn: () => hotelApi.getBySlug(slug, stay),
+    // keep the page while the prices for other dates load
+    placeholderData: (old) => (old?.id === slug ? old : undefined),
   });
 }

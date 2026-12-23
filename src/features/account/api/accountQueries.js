@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { accountApi } from './accountApi';
 
@@ -8,7 +13,7 @@ const usePhone = () => useAuthStore((state) => state.user?.phone);
 function useAccountQuery(name, queryFn) {
   const phone = usePhone();
   return useQuery({
-    queryKey: ['account', phone, name],
+    queryKey: ['account', phone, ...[name].flat()],
     queryFn: () => queryFn(phone),
     enabled: Boolean(phone),
   });
@@ -17,7 +22,21 @@ function useAccountQuery(name, queryFn) {
 export const useProfile = () => useAccountQuery('profile', accountApi.getProfile);
 export const useWallet = () => useAccountQuery('wallet', accountApi.getWallet);
 export const useReferral = () => useAccountQuery('referral', accountApi.getReferral);
-export const useBookings = () => useAccountQuery('bookings', accountApi.getBookings);
+
+// type: 'holiday' | 'hotel'
+export const useBooking = (type, id) =>
+  useAccountQuery(['booking', type, id], () => accountApi.getBooking(type, id));
+
+export function useBookings(type) {
+  const phone = usePhone();
+  return useInfiniteQuery({
+    queryKey: ['account', phone, 'bookings', type],
+    queryFn: ({ pageParam }) => accountApi.getBookings(type, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: ({ page, pageCount }) => (page < pageCount ? page + 1 : undefined),
+    enabled: Boolean(phone),
+  });
+}
 
 export function useSaveProfile() {
   const phone = usePhone();
@@ -32,13 +51,15 @@ export function useSaveProfile() {
   });
 }
 
+// Bookings and wallet are loaded again, also after an error: the server may have done it
 function useBookingMutation(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['account'] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['account'] }),
   });
 }
 
-export const usePayPart = () => useBookingMutation(accountApi.payPart);
+export const usePay = () => useBookingMutation(accountApi.pay);
 export const useCancelBooking = () => useBookingMutation(accountApi.cancelBooking);
+export const useInvoice = () => useMutation({ mutationFn: accountApi.downloadInvoice });

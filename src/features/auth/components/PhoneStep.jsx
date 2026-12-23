@@ -49,10 +49,10 @@ export default function PhoneStep({ initial, onSent }) {
     const details = { phone, referralCode: hasReferral ? referral : '' };
     setSending(true);
     try {
-      await authApi.sendOtp(details);
-      onSent(details);
+      onSent({ ...details, ...(await authApi.sendOtp(details)) });
     } catch (error) {
-      setErrors({ phone: error.message });
+      const isReferral = error.response?.data?.error?.details?.errors?.referralCode;
+      setErrors({ [isReferral ? 'referral' : 'phone']: error.message });
       setSending(false);
     }
   };
@@ -61,7 +61,7 @@ export default function PhoneStep({ initial, onSent }) {
     <form className="login-step step-phone" noValidate onSubmit={onSubmit}>
       <h2 id="login-title">Login or Create Account</h2>
       <p className="login-sub">
-        Enter your mobile number. We will send you a 4-digit OTP.
+        Enter your mobile number. We will send you an OTP by SMS.
       </p>
       <label htmlFor="login-phone" className="login-label">
         Mobile Number

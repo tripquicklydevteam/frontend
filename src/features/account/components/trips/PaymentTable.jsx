@@ -1,84 +1,34 @@
 import Icon from '@/components/ui/Icon/Icon';
-import { formatDate, formatDateTime } from '@/utils/date';
-import { formatCurrency } from '@/utils/formatCurrency';
-import {
-  isPast,
-  nextPart,
-  paidAmount,
-  partAmount,
-  partDueDate,
-  PARTS,
-} from '../../utils/bookings';
+import { money } from '@/utils/formatCurrency';
+import { showDate } from '../../utils/bookings';
 import Badge from './Badge';
 
-// Part payments of a holiday booking. The parts are paid in order.
-export default function PaymentTable({ booking, busy, onPay, onInvoice }) {
-  const { total, payments, status } = booking;
-  const paid = paidAmount(booking);
-  const percent = Math.round((paid / total) * 100);
-  const next = nextPart(booking);
+const BADGES = {
+  due: ['orange', 'Due'],
+  overdue: ['red', 'Overdue'],
+  upcoming: ['grey', 'Upcoming'],
+};
 
-  const renderStatus = ({ paidOn }, i) => {
-    if (paidOn) {
+// Instalments of a holiday booking. The next payment can cover more than one of them.
+export default function PaymentTable({ booking, busy, onPay }) {
+  const { total, paid, balance, parts, payNow, canPay, cancelled } = booking;
+  const percent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 100;
+
+  const renderStatus = ({ state, dueDate }) => {
+    if (state === 'paid') {
       return (
-        <>
-          <Badge color="green" check>
-            Paid
-          </Badge>
-          <small>{formatDateTime(paidOn)}</small>
-        </>
+        <Badge color="green" check>
+          Paid
+        </Badge>
       );
     }
-    if (status !== 'confirmed') return <Badge color="grey">Not paid</Badge>;
-    const due = partDueDate(booking, i);
-    const overdue = isPast(due);
+    if (cancelled) return <Badge color="grey">Not paid</Badge>;
+    const [color, text] = BADGES[state];
     return (
       <>
-        {i === next ? (
-          <Badge color={overdue ? 'red' : 'orange'}>{overdue ? 'Overdue' : 'Due'}</Badge>
-        ) : (
-          <Badge color="grey">Upcoming</Badge>
-        )}
-        <small>Pay by {formatDate(due)}</small>
+        <Badge color={color}>{text}</Badge>
+        {dueDate && <small>Pay by {showDate(dueDate)}</small>}
       </>
-    );
-  };
-
-  const renderAction = ({ paidOn }, i) => {
-    if (paidOn) {
-      return (
-        <button
-          type="button"
-          className="btn btn-outline btn-sm"
-          onClick={() => onInvoice(i)}
-        >
-          <Icon name="download" />
-          Download Invoice
-        </button>
-      );
-    }
-    if (status !== 'confirmed') return null;
-    const amount = formatCurrency(partAmount(booking, i));
-    return i === next ? (
-      <button
-        type="button"
-        className="btn btn-primary btn-sm"
-        disabled={busy}
-        onClick={() => onPay(i)}
-      >
-        <Icon name="card" />
-        Pay {amount}
-      </button>
-    ) : (
-      <button
-        type="button"
-        className="btn btn-sm"
-        disabled
-        title={`Pay the ${PARTS[next].name} first`}
-      >
-        <Icon name="lock" />
-        Pay {amount}
-      </button>
     );
   };
 
@@ -89,7 +39,7 @@ export default function PaymentTable({ booking, busy, onPay, onInvoice }) {
         <div className="pay-progress">
           <div className="pay-progress-text">
             <span>
-              Paid <strong>{formatCurrency(paid)}</strong> of {formatCurrency(total)}
+              Paid <strong>{money(paid)}</strong> of {money(total)}
             </span>
             <span>{percent}%</span>
           </div>
@@ -111,27 +61,40 @@ export default function PaymentTable({ booking, busy, onPay, onInvoice }) {
             <th>Payment</th>
             <th>Amount</th>
             <th>Status</th>
-            <th>Paid via</th>
-            <th>Invoice / Pay</th>
+            <th>Pay</th>
           </tr>
         </thead>
         <tbody>
-          {payments.map((payment, i) => (
-            <tr key={PARTS[i].name}>
-              <td className="pay-name">
-                {PARTS[i].name}
-                <small>
-                  {PARTS[i].note} ({PARTS[i].share * 100}%)
-                </small>
+          {parts.map((part) => (
+            <tr key={part.no}>
+              <td className="pay-name">{part.label}</td>
+              <td className="pay-amt">{money(part.amount)}</td>
+              <td className="pay-when">{renderStatus(part)}</td>
+              <td>
+                {part.isNext && canPay && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={busy}
+                    onClick={() => onPay('due')}
+                  >
+                    <Icon name="card" />
+                    Pay {money(payNow)}
+                  </button>
+                )}
               </td>
-              <td className="pay-amt">{formatCurrency(partAmount(booking, i))}</td>
-              <td className="pay-when">{renderStatus(payment, i)}</td>
-              <td>{payment.txn && <span className="pay-via">{payment.mode}</span>}</td>
-              <td>{renderAction(payment, i)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      {canPay && payNow < balance && (
+        <p className="pay-full">
+          Want to pay everything now?{' '}
+          <button type="button" disabled={busy} onClick={() => onPay('full')}>
+            Pay full balance {money(balance)}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

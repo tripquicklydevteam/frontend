@@ -4,10 +4,11 @@ import Icon from '@/components/ui/Icon/Icon';
 import StarRating from '@/components/ui/StarRating/StarRating';
 import { ROUTES } from '@/constants/routes';
 import { formatCurrency } from '@/utils/formatCurrency';
-import { formatNumber } from '@/utils/number';
-import { AMENITIES } from '../utils/hotelFilters';
+import { plural } from '@/utils/number';
+import { amenityIcon } from '../utils/hotelData';
 
-export default function HotelRow({ hotel }) {
+// stayQuery: dates and guests of the search, the hotel page shows the prices for them
+export default function HotelRow({ hotel, stayQuery }) {
   return (
     <li className="hotel-row">
       <PhotoCarousel
@@ -22,44 +23,48 @@ export default function HotelRow({ hotel }) {
         </h3>
         <p className="row-location">
           <Icon name="pin" />
-          {hotel.location}
+          {hotel.address}
         </p>
-        <div className="row-nearby">
-          <span className="row-label">Nearby:</span>
-          <ul>
-            {hotel.nearby.map((place) => (
-              <li key={place}>{place}</li>
-            ))}
-          </ul>
-        </div>
+        {hotel.highlights.length > 0 && (
+          <div className="row-nearby">
+            <span className="row-label">Highlights:</span>
+            <ul>
+              {hotel.highlights.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <ul className="row-amenities">
-          {hotel.amenities.map((key) => (
+          {hotel.amenities.slice(0, 5).map(({ key, label }) => (
             <li key={key}>
-              <Icon name={AMENITIES[key].icon} />
-              {AMENITIES[key].label}
+              <Icon name={amenityIcon(key)} />
+              {label}
             </li>
           ))}
         </ul>
-        <p className="row-review">
-          <Icon name="google" className="g-logo" />
-          <span className="g-score">{hotel.rating.toFixed(1)}</span>
-          <span className="g-word">{hotel.ratingWord}</span>
-          <span className="g-count">({formatNumber(hotel.reviews)} Google reviews)</span>
-        </p>
+        {hotel.reviews > 0 && (
+          <p className="row-review">
+            <span className="g-score">{hotel.rating.toFixed(1)}</span>
+            <span className="g-word">{hotel.ratingWord}</span>
+            <span className="g-count">({plural(hotel.reviews, 'guest review')})</span>
+          </p>
+        )}
       </div>
       <div className="row-price">
         <div className="price-wrap">
-          <p>
-            <del>{formatCurrency(hotel.regularPrice)}</del>
-            <span>{hotel.discount}% OFF</span>
-          </p>
+          {hotel.discount > 0 && (
+            <p>
+              <span>{hotel.discount}% OFF</span>
+            </p>
+          )}
           <strong>{formatCurrency(hotel.price)}</strong>
           <small>
             Per night <br />+ {formatCurrency(hotel.taxes)} taxes &amp; fees
           </small>
         </div>
         <Link
-          to={ROUTES.hotel(hotel.id)}
+          to={`${ROUTES.hotel(hotel.id)}?${stayQuery}`}
           className="details-btn"
           aria-label={`Details of ${hotel.name}`}
         >

@@ -2,6 +2,7 @@ import { usePage } from '@/hooks/usePage';
 import { useProfile } from '../api/accountQueries';
 import AccountHead from '../components/AccountHead';
 import AccountSecurity from '../components/AccountSecurity';
+import LoadState from '../components/LoadState';
 import ProfileForm from '../components/ProfileForm';
 
 export default function ProfilePage() {
@@ -11,12 +12,14 @@ export default function ProfilePage() {
     description:
       'Manage your Trip Quickly profile: name, gender, date of birth and email.',
   });
-  const { data: profile } = useProfile();
+  const query = useProfile();
 
   return (
     <>
       <AccountHead title="My Profile">Add or update your personal details.</AccountHead>
-      {profile && <ProfileForm profile={profile} />}
+      <LoadState query={query}>
+        {(profile) => <ProfileForm profile={profile} />}
+      </LoadState>
       <AccountSecurity />
     </>
   );

@@ -1,10 +1,15 @@
 import clsx from 'clsx';
 import { Link } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes';
+import { useLoginFirst } from '@/hooks/useLoginFirst';
 import { useShare } from '@/hooks/useShare';
 import { formatCurrency } from '@/utils/formatCurrency';
 
-// highlightId: room opened from a shared link (/hotels/...#room-suite)
-export default function RoomTable({ hotel, bookTo, highlightId }) {
+// One row for each room and rate. highlightId: opened from a shared link (/hotels/...#room-1-2)
+export default function RoomTable({ hotel, stayQuery, highlightId }) {
+  if (hotel.offers.length === 0) {
+    return <p className="room-none">The rooms are not online yet. Please call us.</p>;
+  }
   return (
     <table className="room-table">
       <thead>
@@ -15,13 +20,13 @@ export default function RoomTable({ hotel, bookTo, highlightId }) {
         </tr>
       </thead>
       <tbody>
-        {hotel.rooms.map((room) => (
+        {hotel.offers.map((offer) => (
           <RoomRow
-            key={room.id}
-            room={room}
+            key={offer.id}
+            offer={offer}
             hotelName={hotel.name}
-            bookTo={bookTo}
-            highlight={room.id === highlightId}
+            bookTo={`${ROUTES.hotelBook(hotel.id)}?room=${offer.roomTypeId}&rate=${offer.ratePlanId}&${stayQuery}`}
+            highlight={offer.id === highlightId}
           />
         ))}
       </tbody>
@@ -29,14 +34,15 @@ export default function RoomTable({ hotel, bookTo, highlightId }) {
   );
 }
 
-function RoomRow({ room, hotelName, bookTo, highlight }) {
+function RoomRow({ offer, hotelName, bookTo, highlight }) {
   const [message, share] = useShare();
+  const loginFirst = useLoginFirst();
   return (
-    <tr id={room.id} className={clsx(highlight && 'flash')}>
+    <tr id={offer.id} className={clsx(highlight && 'flash')}>
       <th scope="row" className="room-type">
-        <h3>{room.name}</h3>
+        <h3>{offer.name}</h3>
         <ul className="room-tags">
-          {room.tags.map(({ label, className }) => (
+          {offer.tags.map(({ label, className }) => (
             <li key={label} className={className}>
               {label}
             </li>
@@ -45,32 +51,38 @@ function RoomRow({ room, hotelName, bookTo, highlight }) {
       </th>
       <td className="room-facility">
         <ul className="tick-list">
-          {room.facilities.map((facility) => (
+          {offer.facilities.map((facility) => (
             <li key={facility}>{facility}</li>
           ))}
         </ul>
       </td>
       <td className="room-price">
         <div className="room-price-info">
-          <p>
-            <del>{formatCurrency(room.regularPrice)}</del>
-            <span>{room.discount}% OFF</span>
-          </p>
-          <strong>{formatCurrency(room.price)}</strong>
-          <small>Per night + {formatCurrency(room.taxes)} taxes</small>
+          {offer.savings > 0 && (
+            <p>
+              <span>You save {formatCurrency(offer.savings)}</span>
+            </p>
+          )}
+          <strong>{formatCurrency(offer.price)}</strong>
+          <small>
+            Per room per night + {formatCurrency(offer.taxes)} taxes
+            {offer.problem && <b className="room-problem">{offer.problem}</b>}
+          </small>
         </div>
         <div className="room-btns">
-          <Link to={bookTo} className="room-book">
-            Book Now
-          </Link>
+          {!offer.problem && (
+            <Link to={bookTo} className="room-book" onClick={loginFirst(bookTo)}>
+              Book Now
+            </Link>
+          )}
           <button
             type="button"
             className="room-share share-btn"
             onClick={() =>
               share({
                 title: document.title,
-                text: `${room.shareTitle} at ${hotelName}`,
-                url: `${window.location.href.split('#')[0]}#${room.id}`,
+                text: `${offer.name} (${offer.rateName}) at ${hotelName}`,
+                url: `${window.location.href.split('#')[0]}#${offer.id}`,
               })
             }
           >

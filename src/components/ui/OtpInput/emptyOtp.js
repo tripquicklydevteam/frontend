@@ -1,1 +1,1 @@
-export const EMPTY_OTP = ['', '', '', ''];
+export const emptyOtp = (length = 4) => Array(length).fill('');

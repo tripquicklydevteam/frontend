@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import Dialog from '@/components/ui/Dialog/Dialog';
 import { useAuthStore } from '@/store/authStore';
 import { useLoginModal } from '@/store/loginModalStore';
+import { toast } from '@/store/toastStore';
+import { authApi } from '../api/authApi';
 import OtpStep from './OtpStep';
 import PhoneStep from './PhoneStep';
 
-// Login popup: mobile number -> 4-digit OTP. Open it with useLoginModal().open()
+// Login popup: mobile number -> OTP from the SMS. Open it with useLoginModal().open()
 export default function LoginModal() {
   const isOpen = useLoginModal((state) => state.isOpen);
   return isOpen ? <LoginDialog /> : null;
@@ -15,14 +17,21 @@ export default function LoginModal() {
 function LoginDialog() {
   const navigate = useNavigate();
   const { referral, redirectTo, close } = useLoginModal();
-  const setUser = useAuthStore((state) => state.setUser);
+  const setSession = useAuthStore((state) => state.setSession);
   const [step, setStep] = useState('phone');
   const [details, setDetails] = useState({ phone: '', referralCode: referral });
 
-  const onVerified = (user) => {
-    setUser(user);
+  const onVerified = (session) => {
+    setSession(session);
     close();
     if (redirectTo) navigate(redirectTo);
+    // the login is done, a refused code (e.g. not a new customer) only gives a message
+    if (details.referralCode) {
+      authApi.applyReferral(details.referralCode).then(
+        () => toast('Referral code added.'),
+        (error) => toast(`Referral code not added. ${error.message}`),
+      );
+    }
   };
 
   return (
@@ -35,6 +44,10 @@ function LoginDialog() {
         <PhoneStep
           initial={details}
           onSent={(sent) => {
+            if (sent.session) {
+              onVerified(sent.session);
+              return;
+            }
             setDetails(sent);
             setStep('otp');
           }}

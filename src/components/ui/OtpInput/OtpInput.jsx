@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import clsx from 'clsx';
 
-// Four boxes. value: array of 4 digits. Typing, paste and SMS autofill all work.
+// One box per digit. value: array of digits, see emptyOtp(length). Typing, paste and SMS autofill all work.
 export default function OtpInput({ value, onChange, error }) {
   const inputs = useRef([]);
+  const { length } = value;
+  const last = length - 1;
   const focus = (i) => inputs.current[i]?.focus();
 
   useEffect(() => {
@@ -20,13 +22,13 @@ export default function OtpInput({ value, onChange, error }) {
   const fillFrom = (index, digits) => {
     const next = [...value];
     digits
-      .slice(0, 4 - index)
+      .slice(0, length - index)
       .split('')
       .forEach((digit, i) => {
         next[index + i] = digit;
       });
     onChange(next);
-    focus(next.every(Boolean) ? 3 : Math.min(index + digits.length, 3));
+    focus(next.every(Boolean) ? last : Math.min(index + digits.length, last));
   };
 
   const setOne = (index, digit) =>
@@ -40,14 +42,18 @@ export default function OtpInput({ value, onChange, error }) {
     } else if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       focus(index - 1);
-    } else if (event.key === 'ArrowRight' && index < 3) {
+    } else if (event.key === 'ArrowRight' && index < last) {
       event.preventDefault();
       focus(index + 1);
     }
   };
 
   return (
-    <div className="otp-boxes" role="group" aria-label="4-digit OTP">
+    <div
+      className={clsx('otp-boxes', length > 4 && 'is-long')}
+      role="group"
+      aria-label={`${length}-digit OTP`}
+    >
       {value.map((digit, i) => (
         <input
           key={i}
@@ -62,7 +68,7 @@ export default function OtpInput({ value, onChange, error }) {
           inputMode="numeric"
           pattern="[0-9]"
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
-          aria-label={`OTP digit ${i + 1} of 4`}
+          aria-label={`OTP digit ${i + 1} of ${length}`}
           value={digit}
           onFocus={(event) => event.target.select()}
           onKeyDown={(event) => onKeyDown(event, i)}
@@ -77,7 +83,7 @@ export default function OtpInput({ value, onChange, error }) {
             const digits = event.clipboardData.getData('text').replace(/\D/g, '');
             if (!digits) return;
             event.preventDefault();
-            fillFrom(i, digits.slice(0, 4));
+            fillFrom(i, digits.slice(0, length));
           }}
         />
       ))}

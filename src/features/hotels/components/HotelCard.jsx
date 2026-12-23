@@ -9,8 +9,14 @@ export default function HotelCard({ hotel, ...slideProps }) {
     <li {...slideProps}>
       <article className="hotel-card">
         <div className="hotel-thumb">
-          <img src={hotel.image} alt={`${hotel.name}, ${hotel.city}`} loading="lazy" />
-          <span className="discount-tag">{hotel.discount}% OFF</span>
+          <img
+            src={hotel.photos[0]?.src}
+            alt={`${hotel.name}, ${hotel.city}`}
+            loading="lazy"
+          />
+          {hotel.discount > 0 && (
+            <span className="discount-tag">{hotel.discount}% OFF</span>
+          )}
         </div>
         <div className="hotel-body">
           <h3>{hotel.name}</h3>
@@ -18,15 +24,14 @@ export default function HotelCard({ hotel, ...slideProps }) {
             <Icon name="pin" />
             {hotel.address}
           </p>
-          <p className="hotel-room">{hotel.room}</p>
+          {hotel.highlights[0] && <p className="hotel-room">{hotel.highlights[0]}</p>}
           <ul className="amenity-chips">
-            {hotel.amenities.map((amenity) => (
-              <li key={amenity}>{amenity}</li>
+            {hotel.amenities.slice(0, 3).map(({ key, label }) => (
+              <li key={key}>{label}</li>
             ))}
           </ul>
           <div className="hotel-price">
             <p>
-              <del>{formatCurrency(hotel.regularPrice)}</del>{' '}
               <strong>{formatCurrency(hotel.price)}</strong> <small>/ night</small>
             </p>
             <p className="price-tax">+ {formatCurrency(hotel.taxes)} taxes &amp; fees</p>

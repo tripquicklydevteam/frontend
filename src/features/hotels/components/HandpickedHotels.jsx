@@ -11,7 +11,7 @@ const BREAKPOINTS = [
 
 // Slider of hotel cards. kind: 'hotel' | 'homestay'
 export default function HandpickedHotels({ title, kind }) {
-  const { data: hotels = [] } = useHandpickedHotels(kind);
+  const { data: hotels = [], isPending } = useHandpickedHotels(kind);
   const [arrows, setArrows] = useState(null);
 
   return (
@@ -20,6 +20,12 @@ export default function HandpickedHotels({ title, kind }) {
         <h2 id="hotel-list-title">{title}</h2>
         <div className="hotel-arrows" ref={setArrows} />
       </div>
+      {isPending && <p className="hotel-list-note">Loading...</p>}
+      {!isPending && hotels.length === 0 && (
+        <p className="hotel-list-note">
+          We could not load the list. Please try the search above.
+        </p>
+      )}
       {hotels.length > 0 && (
         <Slider
           className="hotel-slider"

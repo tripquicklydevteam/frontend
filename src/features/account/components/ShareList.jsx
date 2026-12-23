@@ -1,10 +1,10 @@
 import Icon from '@/components/ui/Icon/Icon';
 
 // WhatsApp, Facebook, Telegram, Email and the phone's own share sheet
-export default function ShareList({ code, link }) {
+export default function ShareList({ code, link, friendGets }) {
   const enc = encodeURIComponent;
-  const message = `Plan your next trip with Trip Quickly! Sign up with my referral code ${code} and we both get TQ Coins: ${link}`;
-  const short = `Sign up on Trip Quickly with my referral code ${code} and we both get TQ Coins.`;
+  const message = `Plan your next trip with Trip Quickly! Use my referral code ${code} and get ${friendGets} in TQ Coins after your first booking: ${link}`;
+  const short = `Use my Trip Quickly referral code ${code} and get ${friendGets} in TQ Coins after your first booking.`;
 
   const items = [
     ['whatsapp', 'WhatsApp', 'whatsapp', `https://wa.me/?text=${enc(message)}`],

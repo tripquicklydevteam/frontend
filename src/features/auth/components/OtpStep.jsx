@@ -1,31 +1,30 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { EMPTY_OTP } from '@/components/ui/OtpInput/emptyOtp';
+import { emptyOtp } from '@/components/ui/OtpInput/emptyOtp';
 import OtpInput from '@/components/ui/OtpInput/OtpInput';
 import { useCountdown } from '@/hooks/useCountdown';
 import { formatPhone } from '@/utils/phone';
 import { authApi } from '../api/authApi';
-import { RESEND_SECONDS } from '../constants';
 
-// Step 2: 4-digit OTP
-export default function OtpStep({ phone, referralCode, onBack, onVerified }) {
-  const [otp, setOtp] = useState(EMPTY_OTP);
+// Step 2: the OTP from the SMS. codeLength and resendIn (seconds) come from the API.
+export default function OtpStep({ phone, codeLength, resendIn, onBack, onVerified }) {
+  const [otp, setOtp] = useState(() => emptyOtp(codeLength));
   const [error, setError] = useState(null); // { type: 'empty' | 'wrong', text }
   const [info, setInfo] = useState('');
   const [checking, setChecking] = useState(false);
   const [left, startTimer] = useCountdown();
 
-  useEffect(() => startTimer(RESEND_SECONDS), [startTimer]);
+  useEffect(() => startTimer(resendIn), [startTimer, resendIn]);
 
   const onSubmit = async (event) => {
     event.preventDefault();
     if (otp.includes('')) {
-      setError({ type: 'empty', text: 'Please enter the 4-digit OTP.' });
+      setError({ type: 'empty', text: `Please enter the ${codeLength}-digit OTP.` });
       return;
     }
     setChecking(true);
     try {
-      onVerified(await authApi.verifyOtp({ phone, otp: otp.join(''), referralCode }));
+      onVerified(await authApi.verifyOtp({ phone, otp: otp.join('') }));
     } catch (failure) {
       setError({ type: 'wrong', text: failure.message });
       setChecking(false);
@@ -34,11 +33,11 @@ export default function OtpStep({ phone, referralCode, onBack, onVerified }) {
 
   const onResend = async () => {
     try {
-      await authApi.sendOtp({ phone, referralCode });
-      setOtp(EMPTY_OTP);
+      await authApi.sendOtp({ phone });
+      setOtp(emptyOtp(codeLength));
       setError(null);
       setInfo(`A new OTP has been sent to ${formatPhone(phone)}.`);
-      startTimer(RESEND_SECONDS);
+      startTimer(resendIn);
     } catch (failure) {
       setError({ type: 'wrong', text: failure.message });
     }
@@ -51,7 +50,7 @@ export default function OtpStep({ phone, referralCode, onBack, onVerified }) {
       </button>
       <h2 id="login-title">Verify OTP</h2>
       <p className="login-sub">
-        Enter the 4-digit OTP sent to{' '}
+        Enter the {codeLength}-digit OTP sent to{' '}
         <strong className="otp-phone">{formatPhone(phone)}</strong>{' '}
         <button type="button" className="otp-edit" onClick={onBack}>
           Edit
